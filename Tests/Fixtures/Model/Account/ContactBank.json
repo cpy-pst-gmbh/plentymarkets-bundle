@@ -1,0 +1,12 @@
+{
+    "id": 1001,
+    "contactId": 1002,
+    "orderId": 1003,
+    "accountOwner": "value-4",
+    "bankName": "value-5",
+    "iban": "value-6",
+    "bic": "value-7",
+    "lastUpdateBy": "value-8",
+    "createdAt": "value-9",
+    "updatedAt": "value-10"
+}

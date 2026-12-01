@@ -1,0 +1,13 @@
+{
+    "@class": "PM\\PlentyMarketsBundle\\Component\\Model\\Account\\ContactBank",
+    "accountOwner": "value-4",
+    "bankName": "value-5",
+    "bic": "value-7",
+    "contactId": 1002,
+    "createdAt": "value-9",
+    "iban": "value-6",
+    "id": 1001,
+    "lastUpdateBy": "value-8",
+    "orderId": 1003,
+    "updatedAt": "value-10"
+}

@@ -14,6 +14,9 @@ class RestfulUrl
 
     public const ACCOUNT_CONTACT = 'accounts/contacts/%d';
     public const ACCOUNT_CONTACTS = 'accounts/contacts';
+    public const ACCOUNT_CONTACT_BANKS = 'accounts/contacts/banks';
+    public const ACCOUNT_CONTACT_BANK = 'accounts/contacts/banks/%d';
+    public const ACCOUNT_CONTACT_BANKS_OF_CONTACT = 'accounts/contacts/%d/banks';
 
     public const BACKEND_USERS = 'backend/users';
     public const LOGS = 'logs';
