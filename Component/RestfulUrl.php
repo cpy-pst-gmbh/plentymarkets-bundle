@@ -23,6 +23,7 @@ class RestfulUrl
     public const DELETE_LOG = 'delete_log';
 
     public const FULFILMENT_PICKLIST = 'fulfillment/picklist/%d';
+    public const FULFILMENT_PICKLISTS = 'fulfillment/picklist';
 
     public const ITEMS = 'items';
     public const ITEM = 'items/%d';
