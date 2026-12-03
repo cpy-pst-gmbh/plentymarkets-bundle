@@ -192,9 +192,19 @@ class OrdersProvider extends BaseProvider
         );
     }
 
-    public function getShippingPackages($orderId): array|Throwable
+    /**
+     * @param string|null $with "labelBase64" adds the shipping label (PDF) of each package that has
+     *                          one (labelPath), "items" the packed items
+     *
+     * @return OrderShippingPackage[]|Throwable
+     */
+    public function getShippingPackages($orderId, ?string $with = null): array|Throwable
     {
-        $response = $this->getResponse(Request::METHOD_GET, sprintf(RestfulUrl::ORDER_SHIPPING_PACKAGES, $orderId));
+        $response = $this->getResponse(
+            Request::METHOD_GET,
+            sprintf(RestfulUrl::ORDER_SHIPPING_PACKAGES, $orderId),
+            null === $with ? [] : ['query' => ['with' => $with]],
+        );
         if ($response instanceof Throwable) {
             return $response;
         }

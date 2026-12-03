@@ -6,6 +6,7 @@ use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use PM\PlentyMarketsBundle\Component\Model\Fulfilment\Picklist;
+use PM\PlentyMarketsBundle\Component\Response\PicklistsResponse;
 use Throwable;
 
 /** A picklist of the fulfilment, read with the fix for plentymarkets' zero date. */
@@ -79,5 +80,42 @@ final class FulfilmentProviderTest extends ProviderTestCase
 
         self::assertInstanceOf(Throwable::class, $result);
         self::assertNotInstanceOf(Picklist::class, $result);
+    }
+
+    /** As plenty answered on 03.12.2026: order IDs as strings, the newest on the last page. */
+    public function testAPageOfPicklistsIsReadAsPlentySendsIt(): void
+    {
+        $this->respond('{"page":1796,"totalsCount":179580,"isLastPage":true,"lastPageNumber":1796,"firstOnPage":179501,"lastOnPage":179580,"itemsPerPage":100,"entries":[{"id":179579,"createdAt":"2026-12-03T08:09:42+01:00","processDate":null,"doneDate":null,"ownerId":386,"processUserId":0,"processState":"open","webstoreId":-1,"warehouseId":0,"comment":"","filterOptions":{"orderIds":["2178525","2178530"],"isCalledFromProcesses":true,"orderBy":["ranking","itemNo"],"orderByType":["asc","asc"]}},{"id":179580,"createdAt":"2026-12-03T08:10:01+01:00","processDate":"-0001-11-30T00:00:00+01:00","doneDate":"2026-12-03T09:00:00+01:00","ownerId":386,"processUserId":406,"processState":"done","filterOptions":{"orderIds":[2178600]}}]}');
+
+        $result = $this->service->fulfilment($this->config())->getPicklistsPage(1796);
+
+        $this->assertRequestCount(1);
+        $this->assertRequest('GET', '/rest/fulfillment/picklist', ['page' => '1796', 'itemsPerPage' => '100']);
+        self::assertInstanceOf(PicklistsResponse::class, $result);
+        self::assertSame([1796, 179580, true], [$result->getLastPageNumber(), $result->getTotalsCount(), $result->isIsLastPage()]);
+        self::assertContainsOnlyInstancesOf(Picklist::class, $result->getEntries());
+        self::assertSame(
+            [[179579, 'open', [2178525, 2178530], null], [179580, 'done', [2178600], '2026-12-03T09:00:00+01:00']],
+            array_map(static fn (Picklist $picklist) => [$picklist->getId(), $picklist->getProcessState(), $picklist->getFilterOptions()->getOrderIds(), $picklist->getDoneDate()?->format(DATE_ATOM)], $result->getEntries()),
+        );
+    }
+
+    public function testThePageSizeOfPicklistsCanBeChosen(): void
+    {
+        $this->respond('{"page":1,"totalsCount":179580,"isLastPage":false,"lastPageNumber":179580,"itemsPerPage":1,"entries":[]}');
+
+        $result = $this->service->fulfilment($this->config())->getPicklistsPage(1, 1);
+
+        $this->assertRequest('GET', '/rest/fulfillment/picklist', ['page' => '1', 'itemsPerPage' => '1']);
+        self::assertInstanceOf(PicklistsResponse::class, $result);
+        self::assertSame([], $result->getEntries());
+    }
+
+    public function testAPageOfPicklistsGivesTheErrorBack(): void
+    {
+        $error = ClientException::create(new Request('GET', 'fulfillment/picklist'), new Response(404, [], '{"error":"not found"}'));
+        $this->respond($error);
+
+        self::assertSame($error, $this->service->fulfilment($this->config())->getPicklistsPage());
     }
 }

@@ -375,6 +375,17 @@ final class OrdersProviderTest extends ProviderTestCase
         self::assertSame('value-1861', $packages[0]->getPackageNumber());
     }
 
+    public function testTheShippingPackagesOfAnOrderComeWithTheirLabelOnRequest(): void
+    {
+        $this->respond([['labelPath' => '2026/shipping_label/2026-11-13/9948/shipping_label_rest_2001610.pdf', 'labelBase64' => 'JVBERi0xLjUK'] + self::fixture('Model/Order/OrderShippingPackage')]);
+
+        $packages = $this->provider()->getShippingPackages(2175110, 'labelBase64');
+
+        $this->assertRequest('GET', '/rest/orders/2175110/shipping/packages', ['with' => 'labelBase64']);
+        self::assertSame('2026/shipping_label/2026-11-13/9948/shipping_label_rest_2001610.pdf', $packages[0]->getLabelPath());
+        self::assertSame('JVBERi0xLjUK', $packages[0]->getLabelBase64());
+    }
+
     public function testTheShippingPackagesOfAnOrderGiveTheErrorBack(): void
     {
         $error = self::error(404);
