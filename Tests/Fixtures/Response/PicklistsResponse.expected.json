@@ -1,0 +1,52 @@
+{
+    "@class": "PM\\PlentyMarketsBundle\\Component\\Response\\PicklistsResponse",
+    "entries": [
+        {
+            "@class": "PM\\PlentyMarketsBundle\\Component\\Model\\Fulfilment\\Picklist",
+            "createdAt": {
+                "@class": "DateTime",
+                "@value": "2026-03-12T10:11:00.000000+01:00 +01:00"
+            },
+            "doneDate": {
+                "@class": "DateTime",
+                "@value": "2026-03-14T10:13:00.000000+01:00 +01:00"
+            },
+            "filterOptions": "@uninitialized",
+            "id": 1010,
+            "ownerId": 1014,
+            "processDate": {
+                "@class": "DateTime",
+                "@value": "2026-03-13T10:12:00.000000+01:00 +01:00"
+            },
+            "processState": "value-16",
+            "processUserId": 1015
+        },
+        {
+            "@class": "PM\\PlentyMarketsBundle\\Component\\Model\\Fulfilment\\Picklist",
+            "createdAt": {
+                "@class": "DateTime",
+                "@value": "2026-03-21T10:20:00.000000+01:00 +01:00"
+            },
+            "doneDate": {
+                "@class": "DateTime",
+                "@value": "2026-03-23T10:22:00.000000+01:00 +01:00"
+            },
+            "filterOptions": "@uninitialized",
+            "id": 1019,
+            "ownerId": 1023,
+            "processDate": {
+                "@class": "DateTime",
+                "@value": "2026-03-22T10:21:00.000000+01:00 +01:00"
+            },
+            "processState": "value-25",
+            "processUserId": 1024
+        }
+    ],
+    "firstOnPage": 1005,
+    "isLastPage": false,
+    "itemsPerPage": 1007,
+    "lastOnPage": 1006,
+    "lastPageNumber": 1004,
+    "page": 1001,
+    "totalsCount": 1002
+}

@@ -1,0 +1,29 @@
+{
+    "page": 1001,
+    "totalsCount": 1002,
+    "isLastPage": false,
+    "lastPageNumber": 1004,
+    "firstOnPage": 1005,
+    "lastOnPage": 1006,
+    "itemsPerPage": 1007,
+    "entries": [
+        {
+            "id": 1010,
+            "createdAt": "2026-03-12T10:11:00+01:00",
+            "processDate": "2026-03-13T10:12:00+01:00",
+            "doneDate": "2026-03-14T10:13:00+01:00",
+            "ownerId": 1014,
+            "processUserId": 1015,
+            "processState": "value-16"
+        },
+        {
+            "id": 1019,
+            "createdAt": "2026-03-21T10:20:00+01:00",
+            "processDate": "2026-03-22T10:21:00+01:00",
+            "doneDate": "2026-03-23T10:22:00+01:00",
+            "ownerId": 1023,
+            "processUserId": 1024,
+            "processState": "value-25"
+        }
+    ]
+}
