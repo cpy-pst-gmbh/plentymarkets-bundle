@@ -1,0 +1,52 @@
+{
+    "@class": "PM\\PlentyMarketsBundle\\Component\\Response\\PropertyRelationsResponse",
+    "entries": [
+        {
+            "@class": "PM\\PlentyMarketsBundle\\Component\\Model\\Property\\Relation",
+            "createdAt": {
+                "@class": "DateTime",
+                "@value": "2026-03-18T10:17:00.000000+01:00 +01:00"
+            },
+            "groupId": 1015,
+            "id": 1010,
+            "markup": 1016.25,
+            "property": null,
+            "propertyId": 1011,
+            "relationTargetId": 1013,
+            "relationTypeIdentifier": "value-12",
+            "relationValues": [],
+            "selectionRelationId": 1014,
+            "updatedAt": {
+                "@class": "DateTime",
+                "@value": "2026-03-19T10:18:00.000000+01:00 +01:00"
+            }
+        },
+        {
+            "@class": "PM\\PlentyMarketsBundle\\Component\\Model\\Property\\Relation",
+            "createdAt": {
+                "@class": "DateTime",
+                "@value": "2026-03-04T10:31:00.000000+01:00 +01:00"
+            },
+            "groupId": 1029,
+            "id": 1024,
+            "markup": 1030.25,
+            "property": null,
+            "propertyId": 1025,
+            "relationTargetId": 1027,
+            "relationTypeIdentifier": "value-26",
+            "relationValues": [],
+            "selectionRelationId": 1028,
+            "updatedAt": {
+                "@class": "DateTime",
+                "@value": "2026-03-05T10:32:00.000000+01:00 +01:00"
+            }
+        }
+    ],
+    "firstOnPage": 1005,
+    "isLastPage": false,
+    "itemsPerPage": 1007,
+    "lastOnPage": 1006,
+    "lastPageNumber": 1004,
+    "page": 1001,
+    "totalsCount": 1002
+}

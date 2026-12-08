@@ -26,4 +26,15 @@ class Tag
 
         return $payload;
     }
+
+    /**
+     * Deletes one relationship by its id (TagRelationship::getId()), as
+     * TagsProvider::deleteRelationship() does.
+     */
+    public static function deleteRelationship(int $relationshipId): Payload
+    {
+        return (new Payload())
+            ->setResource(sprintf(RestfulUrl::TAGS_RELATIONSHIP_V2, $relationshipId))
+            ->setMethod(Request::METHOD_DELETE);
+    }
 }

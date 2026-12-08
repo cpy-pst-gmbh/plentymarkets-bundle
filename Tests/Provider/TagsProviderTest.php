@@ -8,6 +8,8 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use PM\PlentyMarketsBundle\Component\Config\TagType;
 use PM\PlentyMarketsBundle\Component\Model\Tag\Tag;
+use PM\PlentyMarketsBundle\Component\Request\Batch;
+use PM\PlentyMarketsBundle\Component\Request\Payload\Tag as TagPayload;
 
 /** Tagging something in plentymarkets. */
 final class TagsProviderTest extends ProviderTestCase
@@ -113,5 +115,20 @@ final class TagsProviderTest extends ProviderTestCase
         $this->respond($error);
 
         self::assertSame($error, $this->service->tags($this->config())->postRelationship(12, TagType::order, '7'));
+    }
+
+    public function testRelationshipsGoIntoABatchAsTheyAreSentOneByOne(): void
+    {
+        $this->respond([]);
+        $batch = (new Batch(20))
+            ->addPayload(TagPayload::postRelationship(323, TagType::variation, '17'))
+            ->addPayload(TagPayload::deleteRelationship(323017));
+
+        $this->service->base($this->config())->getBatchResult($batch);
+
+        self::assertSame([
+            ['resource' => 'rest/tags/relationships', 'method' => 'POST', 'body' => ['tagId' => 323, 'tagType' => 'variation', 'relationshipValue' => '17', 'relationshipUUID5' => '']],
+            ['resource' => 'rest/v2/tags/relationships/323017', 'method' => 'DELETE', 'body' => []],
+        ], $this->body()['payloads']);
     }
 }
