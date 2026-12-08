@@ -10,6 +10,8 @@ use PM\PlentyMarketsBundle\Component\Model\Property\Property;
 use PM\PlentyMarketsBundle\Component\Model\Property\PropertyName;
 use PM\PlentyMarketsBundle\Component\Model\Property\Relation;
 use PM\PlentyMarketsBundle\Component\Model\Property\RelationValue;
+use PM\PlentyMarketsBundle\Component\Request\Batch;
+use PM\PlentyMarketsBundle\Component\Request\Payload\Property as PropertyPayload;
 
 /** The properties and their relations; the paths of this provider start with /rest/ themselves. */
 final class PropertiesProviderTest extends ProviderTestCase
@@ -244,6 +246,50 @@ final class PropertiesProviderTest extends ProviderTestCase
         $this->respond($error);
 
         self::assertSame($error, $this->service->properties($this->config())->deleteRelation(77));
+    }
+
+    public function testAllRelationsOfAPropertyAreReadFromAllPages(): void
+    {
+        $relation = static fn (int $id, int $propertyId, string $type = 'item'): array => ['id' => $id, 'propertyId' => $propertyId, 'relationTypeIdentifier' => $type, 'relationTargetId' => $id * 10, 'relationValues' => [['id' => $id + 1, 'lang' => 'de', 'value' => '2027-03-01 00:00:00']]];
+        $this->respond(
+            ['page' => 1, 'isLastPage' => false, 'entries' => [$relation(1, 523), $relation(2, 523)]],
+            ['page' => 2, 'isLastPage' => true, 'entries' => [$relation(3, 523), $relation(4, 99), $relation(5, 523, 'category')]],
+        );
+
+        $relations = $this->service->properties($this->config())->getRelations(523, 'item');
+
+        $this->assertRequestCount(2);
+        $this->assertRequest('GET', '/rest/properties/relations', ['propertyId' => '523', 'relationTypeIdentifier' => 'item', 'paginate' => '1', 'itemsPerPage' => '50', 'page' => '1'], 0);
+        $this->assertRequest('GET', '/rest/properties/relations', ['propertyId' => '523', 'relationTypeIdentifier' => 'item', 'paginate' => '1', 'itemsPerPage' => '50', 'page' => '2'], 1);
+        self::assertSame([1, 2, 3], array_map(static fn (Relation $relation): ?int => $relation->getId(), $relations), 'Other properties and types are left out.');
+        self::assertSame('2027-03-01 00:00:00', $relations[0]->getRelationValues()[0]->getValue());
+        self::assertSame(10, $relations[0]->getRelationTargetId());
+    }
+
+    public function testAFailedPageOfRelationsIsReturned(): void
+    {
+        $this->respond(['page' => 1, 'isLastPage' => false, 'entries' => []], ClientException::create(new Request('GET', '/rest/properties/relations'), new Response(404, [], '{}')));
+
+        self::assertInstanceOf(ClientException::class, $this->service->properties($this->config())->getRelations(523, 'item'));
+    }
+
+    public function testRelationsAndValuesGoIntoABatchAsTheyAreSentOneByOne(): void
+    {
+        $this->respond([]);
+        $batch = (new Batch(20))
+            ->addPayload(PropertyPayload::postRelation(523, 'item', 17))
+            ->addPayload(PropertyPayload::postRelationValue(77, '2027-03-01 00:00:00'))
+            ->addPayload(PropertyPayload::putRelationValue(21, '2025-09-12 00:00:00'))
+            ->addPayload(PropertyPayload::deleteRelation(77));
+
+        $this->service->base($this->config())->getBatchResult($batch);
+
+        self::assertSame([
+            ['resource' => 'rest/properties/relations', 'method' => 'POST', 'body' => ['propertyId' => 523, 'relationTypeIdentifier' => 'item', 'relationTargetId' => 17, 'selectionRelationId' => null]],
+            ['resource' => 'rest/properties/relations/values', 'method' => 'POST', 'body' => ['propertyRelationId' => 77, 'lang' => 'de', 'value' => '2027-03-01 00:00:00']],
+            ['resource' => 'rest/properties/relations/values/21', 'method' => 'PUT', 'body' => ['lang' => 'de', 'value' => '2025-09-12 00:00:00']],
+            ['resource' => 'rest/properties/relations/77', 'method' => 'DELETE', 'body' => []],
+        ], $this->body()['payloads']);
     }
 
     private static function page(bool $isLastPage, array $ids): array

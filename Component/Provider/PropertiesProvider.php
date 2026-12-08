@@ -6,6 +6,7 @@ use GuzzleHttp\RequestOptions;
 use PM\PlentyMarketsBundle\Component\Model\Property\Relation;
 use PM\PlentyMarketsBundle\Component\Model\Property\Selection;
 use PM\PlentyMarketsBundle\Component\Response\PropertiesResponse;
+use PM\PlentyMarketsBundle\Component\Response\PropertyRelationsResponse;
 use PM\PlentyMarketsBundle\Component\Response\PropertySelectionsResponse;
 use PM\PlentyMarketsBundle\Component\RestfulUrl;
 use Symfony\Component\HttpFoundation\Request;
@@ -146,6 +147,50 @@ class PropertiesProvider extends BaseProvider
         }
 
         return null;
+    }
+
+    /**
+     * All relations of one property and type, with their values, from all pages (at most 50 a
+     * page). Like getRelation(), the match is checked here once more.
+     *
+     * @return list<Relation>|Throwable
+     */
+    public function getRelations(int $propertyId, string $relationTypeIdentifier): array|Throwable
+    {
+        $relations = [];
+        $page = 1;
+
+        do {
+            $response = $this->getResponse(
+                Request::METHOD_GET,
+                RestfulUrl::PROPERTIES_RELATIONS,
+                [
+                    RequestOptions::QUERY => [
+                        'propertyId' => $propertyId,
+                        'relationTypeIdentifier' => $relationTypeIdentifier,
+                        'paginate' => 1,
+                        'itemsPerPage' => 50,
+                        'page' => $page,
+                    ],
+                ]
+            );
+
+            if ($response instanceof Throwable) {
+                return $response;
+            }
+
+            /** @var PropertyRelationsResponse $data */
+            $data = $this->getService()->getSerializer()->deserialize($response->getBody()->getContents(), PropertyRelationsResponse::class, 'json');
+            foreach ($data->getEntries() as $relation) {
+                if ($propertyId === $relation->getPropertyId() && $relationTypeIdentifier === $relation->getRelationTypeIdentifier()) {
+                    $relations[] = $relation;
+                }
+            }
+
+            ++$page;
+        } while (false === $data->isIsLastPage());
+
+        return $relations;
     }
 
     public function postRelation(int $propertyId, string $relationTypeIdentifier, int $relationTargetId, ?int $selectionRelationId): int|Throwable

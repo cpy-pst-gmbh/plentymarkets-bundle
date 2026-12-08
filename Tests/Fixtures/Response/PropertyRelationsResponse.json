@@ -1,0 +1,35 @@
+{
+    "page": 1001,
+    "totalsCount": 1002,
+    "isLastPage": false,
+    "lastPageNumber": 1004,
+    "firstOnPage": 1005,
+    "lastOnPage": 1006,
+    "itemsPerPage": 1007,
+    "entries": [
+        {
+            "id": 1010,
+            "propertyId": 1011,
+            "relationTypeIdentifier": "value-12",
+            "relationTargetId": 1013,
+            "selectionRelationId": 1014,
+            "groupId": 1015,
+            "markup": 1016.25,
+            "createdAt": "2026-03-18T10:17:00+01:00",
+            "updatedAt": "2026-03-19T10:18:00+01:00",
+            "relationValues": []
+        },
+        {
+            "id": 1024,
+            "propertyId": 1025,
+            "relationTypeIdentifier": "value-26",
+            "relationTargetId": 1027,
+            "selectionRelationId": 1028,
+            "groupId": 1029,
+            "markup": 1030.25,
+            "createdAt": "2026-03-04T10:31:00+01:00",
+            "updatedAt": "2026-03-05T10:32:00+01:00",
+            "relationValues": []
+        }
+    ]
+}
