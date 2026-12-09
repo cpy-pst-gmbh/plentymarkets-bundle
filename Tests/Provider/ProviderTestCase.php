@@ -27,8 +27,9 @@ use const JSON_THROW_ON_ERROR;
  * answers of plentymarkets (respond()) and looks at the requests the provider made (request(),
  * query(), body()). The login is answered in setUp() and is not among them.
  *
- * An answer too few makes the MockHandler throw, and getResponse() hands that back as the
- * result, so a test also checks how many requests there were (assertRequestCount()).
+ * An answer too few makes the MockHandler throw an OutOfBoundsException. getResponse() hands
+ * back only Guzzle's errors (kianolyze #899), so that one fails the test; a test still checks
+ * how many requests there were (assertRequestCount()).
  */
 abstract class ProviderTestCase extends TestCase
 {

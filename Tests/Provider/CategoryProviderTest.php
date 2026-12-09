@@ -82,17 +82,16 @@ final class CategoryProviderTest extends ProviderTestCase
         self::assertSame($error, $result);
     }
 
-    public function testAnErrorOnALaterPageKeepsThePagesBefore(): void
+    public function testAnErrorOnALaterPageIsGivenBack(): void
     {
-        $this->respond(
-            self::page(false, [1, 2]),
-            ClientException::create(new Request('GET', 'categories'), new Response(404, [], '{"error":"not found"}')),
-        );
+        $error = ClientException::create(new Request('GET', 'categories'), new Response(404, [], '{"error":"not found"}'));
+        $this->respond(self::page(false, [1, 2]), $error);
 
         $categories = $this->service->categories($this->config())->getAll();
 
         $this->assertRequestCount(2);
-        self::assertSame([1, 2], array_map(static fn (Category $category): int => $category->getId(), $categories));
+        // Before kianolyze #899 the pages before came back, as if there were no more.
+        self::assertSame($error, $categories);
     }
 
     public function testItemCategoriesUpdatedSinceAreAskedForWithTheDayOnly(): void

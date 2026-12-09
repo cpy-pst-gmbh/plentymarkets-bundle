@@ -6,6 +6,7 @@ use DateTime;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\ServerException;
 use GuzzleHttp\RequestOptions;
 use PM\PlentyMarketsBundle\Component\Exceptions\ApiLockActiveException;
@@ -114,7 +115,10 @@ class BaseProvider
         /* Request */
         try {
             $response = $this->getClient()->request($method, $path, $options);
-        } catch (Throwable $e) {
+        } catch (GuzzleException $e) {
+            /* Nur Fehler der Anfrage. Alles andere, etwa der Abbruch eines Cronjobs per Signal
+               mitten im Aufruf, geht weiter nach oben; als Rueckgabewert hielte der Aufrufer es
+               fuer eine fehlgeschlagene Seite (kianolyze #899). */
             /* Token expired */
             if (false === $final && $e instanceof ClientException && null !== $e->getResponse() && Response::HTTP_UNAUTHORIZED === $e->getResponse()->getStatusCode()) {
                 $this->getService()->increaseStatistics($internalApiId, $e->getResponse()->getStatusCode());

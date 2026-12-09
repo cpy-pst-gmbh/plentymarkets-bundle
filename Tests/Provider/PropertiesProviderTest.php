@@ -75,14 +75,16 @@ final class PropertiesProviderTest extends ProviderTestCase
         self::assertSame($error, $this->service->properties($this->config())->getAll());
     }
 
-    public function testAnErrorOnALaterPageKeepsThePagesBefore(): void
+    public function testAnErrorOnALaterPageIsGivenBack(): void
     {
-        $this->respond(self::page(false, [1, 2]), ClientException::create(new Request('GET', '/rest/properties'), new Response(404, [], '{}')));
+        $error = ClientException::create(new Request('GET', '/rest/properties'), new Response(404, [], '{}'));
+        $this->respond(self::page(false, [1, 2]), $error);
 
         $properties = $this->service->properties($this->config())->getAll();
 
         $this->assertRequestCount(2);
-        self::assertSame([1, 2], array_map(static fn (Property $property): ?int => $property->getId(), $properties));
+        // Before kianolyze #899 the pages before came back, as if there were no more.
+        self::assertSame($error, $properties);
     }
 
     public function testARelationValueIsChangedInGerman(): void
@@ -225,7 +227,7 @@ final class PropertiesProviderTest extends ProviderTestCase
 
     public function testSelectionsGiveTheErrorBack(): void
     {
-        $error = new \RuntimeException('down');
+        $error = ClientException::create(new Request('GET', '/rest/properties'), new Response(400, [], '{}'));
         $this->respond($error);
 
         self::assertSame($error, $this->service->properties($this->config())->getSelections(363));
@@ -242,7 +244,7 @@ final class PropertiesProviderTest extends ProviderTestCase
 
     public function testDeletingARelationGivesTheErrorBack(): void
     {
-        $error = new \RuntimeException('down');
+        $error = ClientException::create(new Request('GET', '/rest/properties'), new Response(400, [], '{}'));
         $this->respond($error);
 
         self::assertSame($error, $this->service->properties($this->config())->deleteRelation(77));

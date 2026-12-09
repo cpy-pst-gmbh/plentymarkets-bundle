@@ -3,6 +3,8 @@
 namespace PM\PlentyMarketsBundle\Tests\Provider;
 
 use DateTime;
+use GuzzleHttp\Exception\ClientException;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use PM\PlentyMarketsBundle\Component\Helper\ServiceHelper;
 use PM\PlentyMarketsBundle\Component\Request\Batch;
@@ -10,6 +12,7 @@ use PM\PlentyMarketsBundle\Component\Request\Payload;
 use PM\PlentyMarketsBundle\Entity\ApiLock;
 use PM\PlentyMarketsBundle\Entity\LimitHistory;
 use PM\PlentyMarketsBundle\Services\RestfulService;
+use RuntimeException;
 
 use function array_filter;
 use function array_values;
@@ -114,6 +117,26 @@ final class BaseProviderTest extends ProviderTestCase
         self::assertSame(['/rest/orders/1', '/rest/login', '/rest/orders/1'], array_map(static fn ($request): string => $request->getUri()->getPath(), $this->requests()));
         // Before #63 the second try ran with ignoreLock: no lock check and no limits written.
         self::assertCount(1, $this->persisted(LimitHistory::class));
+    }
+
+    public function testAnErrorOfTheRequestIsGivenBack(): void
+    {
+        $error = ClientException::create(new Request('GET', 'orders/1'), new Response(404, [], '{}'));
+        $this->respond($error);
+
+        self::assertSame($error, $this->service->base($this->config())->getResponse('GET', 'orders/1'));
+    }
+
+    public function testAnythingElseThrownDuringTheRequestIsNotTakenForAFailedRequest(): void
+    {
+        // As the alarm of a cronjob that ran out of time: a page given back as failed would make
+        // getAll*() and its caller go on with what they have (kianolyze #899).
+        $abort = new RuntimeException('Aborted after 3600 seconds');
+        $this->respond($abort);
+
+        $this->expectExceptionObject($abort);
+
+        $this->service->base($this->config())->getResponse('GET', 'orders/1');
     }
 
     public function testALockedApiAnswersWithoutARequest(): void
