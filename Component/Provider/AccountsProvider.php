@@ -79,15 +79,9 @@ class AccountsProvider extends BaseProvider
 
         /* Get other pages */
         $merged = $this->getContacts($page + 1, $query);
-        if ($merged instanceof Exception) {
-            $this->getService()->getLogger()->error(
-                'AccountsProvider:getContacts got some exception importing more pages',
-                [
-                    'message' => $merged->getMessage(),
-                ]
-            );
-
-            $merged = [];
+        if ($merged instanceof Throwable) {
+            /* Keine Teilliste: der Aufrufer hielte die fehlenden Seiten sonst fuer unveraendert (kianolyze #899) */
+            return $merged;
         }
 
         return array_merge($data->getEntries(), $merged);

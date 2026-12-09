@@ -98,28 +98,30 @@ final class AccountsProviderTest extends ProviderTestCase
         self::assertSame($error, $this->provider()->getContacts());
     }
 
-    public function testTheContactsKeepTheEarlierPagesWhenALaterPageFails(): void
+    public function testAFailingLaterContactPageGivesTheErrorBack(): void
     {
+        $error = self::error(404);
         $this->respond(
             self::page(1, false, [['id' => 1]]),
             self::page(2, false, [['id' => 2]]),
-            self::error(404),
+            $error,
         );
 
         $contacts = $this->provider()->getContacts();
 
         $this->assertRequestCount(3);
-        self::assertSame([1, 2], array_map(static fn (Contact $contact) => $contact->getId(), $contacts), 'The error is logged, not given back.');
+        // Before kianolyze #899 the pages before came back, as if there were no more.
+        self::assertSame($error, $contacts);
     }
 
     public function testTheContactsGoOnToTheNextPageWhileTheAnswerDoesNotSayItIsTheLast(): void
     {
-        $this->respond(['entries' => [['id' => 1]]], ['entries' => [['id' => 2]]], self::error(404));
+        $this->respond(['entries' => [['id' => 1]]], ['entries' => [['id' => 2]]], self::page(3, true, [['id' => 3]]));
 
         $contacts = $this->provider()->getContacts();
 
         $this->assertRequestCount(3);
-        self::assertSame([1, 2], array_map(static fn (Contact $contact) => $contact->getId(), $contacts), 'Without isLastPage it stops only at an error.');
+        self::assertSame([1, 2, 3], array_map(static fn (Contact $contact) => $contact->getId(), $contacts), 'Without isLastPage it asks for the next page.');
     }
 
     public function testTheContactsUpdatedSinceADateAreAskedForFromTheDayBefore(): void

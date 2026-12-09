@@ -35,6 +35,9 @@ use Throwable;
 
 class ItemsProvider extends BaseProvider
 {
+    /** The most variations plentymarkets gives on one page: asked for 250, it answers 100 (kianolyze #899). */
+    final public const int VARIATIONS_PER_PAGE = 100;
+
     public function getAll(int $page = 1, array $query = []): array|Throwable
     {
         $response = $this->getResponse(
@@ -66,14 +69,8 @@ class ItemsProvider extends BaseProvider
         /* Get other pages */
         $merged = $this->getAll($page + 1, $query);
         if ($merged instanceof Throwable) {
-            $this->getService()->getLogger()->error(
-                'ItemsProvider:getAll got some exception importing more pages',
-                [
-                    'message' => $merged->getMessage(),
-                ]
-            );
-
-            $merged = [];
+            /* Keine Teilliste: der Aufrufer hielte die fehlenden Seiten sonst fuer unveraendert (kianolyze #899) */
+            return $merged;
         }
 
         return array_merge($data->getEntries(), $merged);
@@ -166,14 +163,8 @@ class ItemsProvider extends BaseProvider
         /* Get other pages */
         $merged = $this->getAllVariations($page + 1, $query);
         if ($merged instanceof Throwable) {
-            $this->getService()->getLogger()->error(
-                'ItemsProvider:getAllVariations got some exception importing more pages',
-                [
-                    'message' => $merged->getMessage(),
-                ]
-            );
-
-            $merged = [];
+            /* Keine Teilliste: der Aufrufer hielte die fehlenden Seiten sonst fuer unveraendert (kianolyze #899) */
+            return $merged;
         }
 
         return array_merge($data->getEntries(), $merged);
@@ -633,14 +624,8 @@ class ItemsProvider extends BaseProvider
         /* Get other pages */
         $merged = $this->getVariationStockStorageLocations($itemId, $variationId, $page + 1, $query);
         if ($merged instanceof Throwable) {
-            $this->getService()->getLogger()->error(
-                'ItemsProvider:getVariationStockStorageLocations got some exception importing more pages',
-                [
-                    'message' => $merged->getMessage(),
-                ]
-            );
-
-            $merged = [];
+            /* Keine Teilliste: der Aufrufer hielte die fehlenden Seiten sonst fuer unveraendert (kianolyze #899) */
+            return $merged;
         }
 
         return array_merge($data->getEntries(), $merged);
@@ -691,6 +676,44 @@ class ItemsProvider extends BaseProvider
         }
 
         return $result;
+    }
+
+    /**
+     * One page of the variations whose own fields changed from $from to $to (both included),
+     * with the relations of $with. For large result sets that the caller works through page by
+     * page, saving its progress as it goes (kianolyze #899).
+     */
+    public function getVariationsUpdatedBetweenPage(DateTimeInterface $from, DateTimeInterface $to, array $with = [], int $page = 1, int $itemsPerPage = self::VARIATIONS_PER_PAGE): ItemsVariationsResponse|Throwable
+    {
+        return $this->getVariationsPage($page, self::betweenQuery('updatedBetween', $from, $to, $with, $itemsPerPage));
+    }
+
+    /**
+     * As getVariationsUpdatedBetweenPage(), for the variations whose related data (barcodes,
+     * categories, markets, clients, prices, suppliers, warehouses, ...) changed.
+     */
+    public function getVariationsRelatedUpdatedBetweenPage(DateTimeInterface $from, DateTimeInterface $to, array $with = [], int $page = 1, int $itemsPerPage = self::VARIATIONS_PER_PAGE): ItemsVariationsResponse|Throwable
+    {
+        return $this->getVariationsPage($page, self::betweenQuery('relatedUpdatedBetween', $from, $to, $with, $itemsPerPage));
+    }
+
+    /**
+     * @param list<string> $with
+     *
+     * @return array<string, int|string>
+     */
+    private static function betweenQuery(string $filter, DateTimeInterface $from, DateTimeInterface $to, array $with, int $itemsPerPage): array
+    {
+        $query = [
+            'itemsPerPage' => $itemsPerPage,
+            $filter => sprintf('%d,%d', $from->getTimestamp(), $to->getTimestamp()),
+        ];
+
+        if (0 < count($with)) {
+            $query['with'] = implode(',', $with);
+        }
+
+        return $query;
     }
 
     public function getVariationsRelatedUpdatedSince(?DateTimeInterface $since, array $with = []): array

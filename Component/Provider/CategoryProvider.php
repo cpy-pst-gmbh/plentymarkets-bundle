@@ -53,14 +53,8 @@ class CategoryProvider extends BaseProvider
         /* Get other pages */
         $merged = $this->getAll($page + 1, $query);
         if ($merged instanceof Throwable) {
-            $this->getService()->getLogger()->error(
-                'CategoryProvider:getAll got some exception importing more pages',
-                [
-                    'message' => $merged->getMessage(),
-                ]
-            );
-
-            $merged = [];
+            /* Keine Teilliste: der Aufrufer hielte die fehlenden Seiten sonst fuer unveraendert (kianolyze #899) */
+            return $merged;
         }
 
         return array_merge($data->getEntries(), $merged);

@@ -73,14 +73,16 @@ final class ItemsProviderTest extends ProviderTestCase
         self::assertContainsOnlyInstancesOf(ItemVariation::class, $items[0]->getVariations());
     }
 
-    public function testAFailingLaterItemPageIsLeftOut(): void
+    public function testAFailingLaterItemPageGivesTheErrorBack(): void
     {
-        $this->respond(self::page([['id' => 1]], false), self::notFound());
+        $error = self::notFound();
+        $this->respond(self::page([['id' => 1]], false), $error);
 
         $items = $this->items()->getAll();
 
         $this->assertRequestCount(2);
-        self::assertSame([1], self::ids($items), 'The error is only logged.');
+        // Before kianolyze #899 the pages before came back, as if there were no more.
+        self::assertSame($error, $items);
     }
 
     public function testAnItemPageWithoutEntriesIsNoItems(): void
@@ -142,14 +144,16 @@ final class ItemsProviderTest extends ProviderTestCase
         self::assertSame(self::ZERO_DATE, $variations[2]->getUpdatedAt()->format(DATE_ATOM), 'The zero date is fixed.');
     }
 
-    public function testAFailingLaterVariationPageIsLeftOut(): void
+    public function testAFailingLaterVariationPageGivesTheErrorBack(): void
     {
-        $this->respond(self::page([['id' => 11]], false), self::notFound());
+        $error = self::notFound();
+        $this->respond(self::page([['id' => 11]], false), $error);
 
         $variations = $this->items()->getAllVariations();
 
         $this->assertRequestCount(2);
-        self::assertSame([11], self::ids($variations));
+        // Before kianolyze #899 the pages before came back, as if there were no more.
+        self::assertSame($error, $variations);
     }
 
     // getAllWithVariations(), getAllWithVariationsAndImages()
@@ -434,15 +438,16 @@ final class ItemsProviderTest extends ProviderTestCase
         self::assertSame([], $locations);
     }
 
-    public function testAFailingLaterStorageLocationPageIsLeftOut(): void
+    public function testAFailingLaterStorageLocationPageGivesTheErrorBack(): void
     {
-        $this->respond(self::page([['storageLocationId' => 9]], false), self::notFound());
+        $error = self::notFound();
+        $this->respond(self::page([['storageLocationId' => 9]], false), $error);
 
         $locations = $this->items()->getVariationStockStorageLocations(1, 2);
 
         $this->assertRequestCount(2);
-        self::assertCount(1, $locations);
-        self::assertSame(9, $locations[0]->getStorageLocationId());
+        // Before kianolyze #899 the pages before came back, as if there were no more.
+        self::assertSame($error, $locations);
     }
 
     // getVariationSalesPrices()
@@ -517,6 +522,48 @@ final class ItemsProviderTest extends ProviderTestCase
 
         $this->assertRequest('GET', '/rest/items/variations', ['page' => '1', $filter => self::DEFAULT_SINCE]);
         self::assertSame([11], self::ids($variations));
+    }
+
+    // getVariationsUpdatedBetweenPage(), getVariationsRelatedUpdatedBetweenPage()
+
+    /** @return iterable<string, array{string, string}> */
+    public static function variationsBetween(): iterable
+    {
+        yield 'getVariationsUpdatedBetweenPage' => ['getVariationsUpdatedBetweenPage', 'updatedBetween'];
+        yield 'getVariationsRelatedUpdatedBetweenPage' => ['getVariationsRelatedUpdatedBetweenPage', 'relatedUpdatedBetween'];
+    }
+
+    #[DataProvider('variationsBetween')]
+    public function testOnePageOfTheVariationsChangedInAPeriodIsAskedFor(string $method, string $filter): void
+    {
+        $this->respond(self::page([['id' => 11]], false, 2));
+
+        $page = $this->items()->{$method}(new DateTimeImmutable('2026-03-02T10:14:00+01:00'), new DateTimeImmutable('2026-03-02T11:14:00+01:00'), ['stock', 'variationSalesPrices'], 2);
+
+        $this->assertRequestCount(1);
+        $this->assertRequest('GET', '/rest/items/variations', ['page' => '2', 'itemsPerPage' => '100', $filter => '1772442840,1772446440', 'with' => 'stock,variationSalesPrices']);
+        self::assertInstanceOf(ItemsVariationsResponse::class, $page);
+        self::assertSame([2, false, 3], [$page->getPage(), $page->isIsLastPage(), $page->getTotalsCount()]);
+        self::assertSame([11], self::ids($page->getEntries()));
+    }
+
+    #[DataProvider('variationsBetween')]
+    public function testAPeriodPageWithoutRelationsAsksForNoneAndTakesTheGivenSize(string $method, string $filter): void
+    {
+        $this->respond(self::page([], true));
+
+        $this->items()->{$method}(new DateTimeImmutable('@1772442840'), new DateTimeImmutable('@1772442900'), [], 1, 20);
+
+        $this->assertRequest('GET', '/rest/items/variations', ['page' => '1', 'itemsPerPage' => '20', $filter => '1772442840,1772442900']);
+    }
+
+    #[DataProvider('variationsBetween')]
+    public function testAPeriodPageGivesTheErrorBack(string $method, string $filter): void
+    {
+        $error = self::notFound();
+        $this->respond($error);
+
+        self::assertSame($error, $this->items()->{$method}(new DateTimeImmutable('@0'), new DateTimeImmutable('@60')));
     }
 
     // putStockCorrection()
