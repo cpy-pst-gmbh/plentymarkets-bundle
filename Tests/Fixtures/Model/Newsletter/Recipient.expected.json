@@ -1,0 +1,15 @@
+{
+    "@class": "PM\\PlentyMarketsBundle\\Component\\Model\\Newsletter\\Recipient",
+    "birthday": "value-8",
+    "confirmationURL": "value-12",
+    "confirmedTimestamp": "value-11",
+    "contactId": 1003,
+    "email": "value-6",
+    "firstName": "value-4",
+    "folderId": 1002,
+    "gender": "value-7",
+    "id": 1001,
+    "lastName": "value-5",
+    "templateLang": "value-10",
+    "timestamp": "value-9"
+}
