@@ -18,6 +18,10 @@ class RestfulUrl
     public const ACCOUNT_CONTACT_BANK = 'accounts/contacts/banks/%d';
     public const ACCOUNT_CONTACT_BANKS_OF_CONTACT = 'accounts/contacts/%d/banks';
 
+    public const NEWSLETTER_FOLDER_RECIPIENTS = 'newsletters/folders/%d/recipients';
+    public const NEWSLETTER_RECIPIENTS = 'newsletters/recipients';
+    public const NEWSLETTER_RECIPIENT = 'newsletters/recipients/%d';
+
     public const BACKEND_USERS = 'backend/users';
     public const LOGS = 'logs';
     public const DELETE_LOG = 'delete_log';

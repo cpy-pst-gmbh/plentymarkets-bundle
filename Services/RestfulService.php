@@ -23,6 +23,7 @@ use PM\PlentyMarketsBundle\Component\Provider\ContactBanksProvider;
 use PM\PlentyMarketsBundle\Component\Provider\FulfilmentProvider;
 use PM\PlentyMarketsBundle\Component\Provider\ItemsProvider;
 use PM\PlentyMarketsBundle\Component\Provider\ListingsProvider;
+use PM\PlentyMarketsBundle\Component\Provider\NewslettersProvider;
 use PM\PlentyMarketsBundle\Component\Provider\OrdersProvider;
 use PM\PlentyMarketsBundle\Component\Provider\PaymentsProvider;
 use PM\PlentyMarketsBundle\Component\Provider\PropertiesProvider;
@@ -154,6 +155,14 @@ class RestfulService
         $client = $this->login();
 
         return new ContactBanksProvider($client, $this);
+    }
+
+    public function newsletters(Config $config): NewslettersProvider
+    {
+        $this->config = $config;
+        $client = $this->login();
+
+        return new NewslettersProvider($client, $this);
     }
 
     public function payments(Config $config): PaymentsProvider

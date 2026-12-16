@@ -1,0 +1,14 @@
+{
+    "id": 1001,
+    "folderId": 1002,
+    "contactId": 1003,
+    "firstName": "value-4",
+    "lastName": "value-5",
+    "email": "value-6",
+    "gender": "value-7",
+    "birthday": "value-8",
+    "timestamp": "value-9",
+    "templateLang": "value-10",
+    "confirmedTimestamp": "value-11",
+    "confirmationURL": "value-12"
+}
