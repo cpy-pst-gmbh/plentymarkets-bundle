@@ -5,6 +5,7 @@ namespace PM\PlentyMarketsBundle\Tests;
 use DateTime;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\NetworkTimeoutException;
 use GuzzleHttp\Exception\ServerException;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
@@ -13,6 +14,7 @@ use PM\PlentyMarketsBundle\Component\Config;
 use PM\PlentyMarketsBundle\Component\Exceptions\ApiLockActiveException;
 use PM\PlentyMarketsBundle\Component\Provider\BaseProvider;
 use PM\PlentyMarketsBundle\Tests\Support\MockedRestfulService;
+use Psr\Http\Client\NetworkExceptionInterface;
 
 use function microtime;
 
@@ -83,6 +85,22 @@ final class WaitTest extends TestCase
 
         $response = $provider->getResponse('GET', 'orders/1');
 
+        self::assertSame(200, $response->getStatusCode());
+        self::assertCount(3, $this->service->history);
+    }
+
+    /** Guzzle 8 has its own exception for a timeout after connecting, it is no ConnectException any more. */
+    public function testWaitingTriesATimeoutOnceMore(): void
+    {
+        $provider = $this->service->base(self::config());
+        $request = new Request('GET', 'orders/1');
+        $timeout = class_exists(NetworkTimeoutException::class) ? new NetworkTimeoutException('Operation timed out', $request) : new ConnectException('Operation timed out', $request);
+        self::assertInstanceOf(NetworkExceptionInterface::class, $timeout);
+        $this->service->handler->append($timeout, new Response(200, [], '{"id":1}'));
+
+        $response = $provider->getResponse('GET', 'orders/1');
+
+        self::assertInstanceOf(Response::class, $response);
         self::assertSame(200, $response->getStatusCode());
         self::assertCount(3, $this->service->history);
     }

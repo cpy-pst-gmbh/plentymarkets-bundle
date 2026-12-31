@@ -26,6 +26,7 @@ use Symfony\Component\Serializer\SerializerInterface;
  * - The names are those of the properties, or of #[SerializedName].
  * - Values are not checked against the types but assigned, as JMS did; PHP converts "5" to 5
  *   or 3 to 3.0 on the way into a typed property.
+ * - The zero date of plentymarkets is read although it does not exist (ZeroDateDenormalizer).
  */
 final class SerializerFactory
 {
@@ -37,7 +38,7 @@ final class SerializerFactory
             AbstractObjectNormalizer::DISABLE_TYPE_ENFORCEMENT => true,
         ]);
 
-        return new Serializer([new DateTimeNormalizer(), new ArrayDenormalizer(), $models], [new JsonEncoder()]);
+        return new Serializer([new ZeroDateDenormalizer(), new DateTimeNormalizer(), new ArrayDenormalizer(), $models], [new JsonEncoder()]);
     }
 
     /** The types of the models' properties: declaration and @var, at the class that declares them. */

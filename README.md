@@ -49,6 +49,8 @@ muss keinen konfigurieren, und ihr eigener bleibt unberührt.
   Property oder `#[SerializedName]`, ein Datumsformat über `#[Context]`.
 - Nachsichtig wie zuvor JMS: `"5"` wird zu `5`, `7` zu `7.0`; ein `null` für eine Property,
   die keins halten kann, wird ausgelassen; unbekannte Felder werden ignoriert.
+- Das Nulldatum von plentymarkets (`0000-00-00…`, „kein Datum“) wird gelesen, obwohl Symfony
+  seit 8.2 Daten ablehnt, die es nicht gibt (`ZeroDateDenormalizer`).
 
 ## Upgrade von 1.x auf 2.0
 
