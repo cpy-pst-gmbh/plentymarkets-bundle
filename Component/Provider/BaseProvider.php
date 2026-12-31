@@ -5,7 +5,6 @@ namespace PM\PlentyMarketsBundle\Component\Provider;
 use DateTime;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\ServerException;
 use GuzzleHttp\RequestOptions;
@@ -17,6 +16,7 @@ use PM\PlentyMarketsBundle\Component\RestfulUrl;
 use PM\PlentyMarketsBundle\Entity\ApiLock;
 use PM\PlentyMarketsBundle\Entity\LimitHistory;
 use PM\PlentyMarketsBundle\Services\RestfulService;
+use Psr\Http\Client\NetworkExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -152,8 +152,9 @@ class BaseProvider
                 return $this->getResponse($method, $path, $options, final: true, ignoreLock: $ignoreLock, flushEntities: $flushEntities);
             }
 
-            /* Timeout or connection refused */
-            if (true === $wait && false === $final && $e instanceof ConnectException) {
+            /* Timeout, connection refused or closed without an answer. Guzzle 7 reports all of them as
+               ConnectException, Guzzle 8 only the failed connection; both implement the PSR-18 interface. */
+            if (true === $wait && false === $final && $e instanceof NetworkExceptionInterface) {
                 sleep(10);
 
                 return $this->getResponse($method, $path, $options, final: true, ignoreLock: $ignoreLock, flushEntities: $flushEntities);

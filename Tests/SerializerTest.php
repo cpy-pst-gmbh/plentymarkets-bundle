@@ -94,6 +94,17 @@ final class SerializerTest extends TestCase
         self::assertSame('-0001-11-30', $order->getUpdatedAt()->format('Y-m-d'), 'plentymarkets\' zero date.');
     }
 
+    /** Symfony 8.2 rejects dates that do not exist; the zero date of plentymarkets means "no date". */
+    public function testTheZeroDateIsReadInBothFormats(): void
+    {
+        $order = $this->read('{"id":1,"updatedAt":"0000-00-00T00:00:00+01:00"}', Order::class);
+        $stock = $this->read('{"last_update":"0000-00-00 00:00:00"}', LocationStock::class);
+
+        self::assertSame(1, $order->getId());
+        self::assertSame('-0001-11-30', $order->getUpdatedAt()->format('Y-m-d'));
+        self::assertSame('-0001-11-30', $stock->getLastUpdate()->format('Y-m-d'));
+    }
+
     /**
      * @template T of object
      *
